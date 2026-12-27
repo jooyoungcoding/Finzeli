@@ -6,13 +6,13 @@ import {
   isStoredSessionWithinWindow,
   saveStoredSession,
 } from '../api/token-storage.ts';
-import { refreshSession } from '../features/auth/auth.api.ts';
+import { refreshSession } from '../service/auth/AuthService.ts';
 import type {
   AuthResponse,
   AuthUser,
   SessionRestoreStatus,
   StoredAuthSession,
-} from '../features/auth/auth.type.ts';
+} from '../features/auth/type/auth.type.ts';
 
 interface AuthState {
   user: AuthUser | null;

@@ -1,6 +1,6 @@
 import { colors } from '../../theme/colors';
 
-export type PeriodFilter = 'daily' | 'weekly' | 'monthly';
+export type PeriodFilter = 'monthly' | 'weekly' | 'daily';
 
 export type TransactionIconKey = 'salary' | 'groceries' | 'rent' | 'food' | 'savings';
 

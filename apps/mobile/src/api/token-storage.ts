@@ -1,7 +1,7 @@
 import type {
   AuthTokens,
   StoredAuthSession,
-} from '../features/auth/auth.type.ts';
+} from '../features/auth/type/auth.type.ts';
 
 export const MAX_SESSION_DAYS = 90;
 export const MAX_SESSION_DURATION_MS = MAX_SESSION_DAYS * 24 * 60 * 60 * 1000;

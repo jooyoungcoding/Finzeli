@@ -81,6 +81,21 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen
+            name="categories"
+            options={{
+              headerShown: false,
+              animation: 'none',
+              contentStyle: { backgroundColor: colors.brandPrimary },
+            }}
+          />
+          <Stack.Screen
+            name="add-category"
+            options={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.brandPrimary },
+            }}
+          />
+          <Stack.Screen
             name="profile"
             options={{
               headerShown: false,
