@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import type { StoredAuthSession } from '../features/auth/auth.type';
+import type { StoredAuthSession } from '../features/auth/type/auth.type';
 import {
   type SessionStorageAdapter,
   setSessionStorageAdapter,

@@ -20,13 +20,13 @@ export type BottomTabKey =
 const BOTTOM_TABS: readonly {
   key: BottomTabKey;
   label: string;
-  route?: '/home' | '/profile';
+  route?: '/home' | '/categories' | '/profile';
   Icon: typeof House;
 }[] = [
   { key: 'home', label: 'Home', route: '/home', Icon: House },
   { key: 'analytics', label: 'Analytics', Icon: ChartColumn },
   { key: 'transactions', label: 'Transactions', Icon: ArrowLeftRight },
-  { key: 'categories', label: 'Categories', Icon: Layers },
+  { key: 'categories', label: 'Categories', route: '/categories', Icon: Layers },
   { key: 'profile', label: 'Profile', route: '/profile', Icon: User },
 ];
 
