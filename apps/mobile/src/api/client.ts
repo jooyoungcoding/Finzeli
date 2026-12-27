@@ -1,4 +1,4 @@
-import type { AuthResponse } from '../features/auth/auth.type';
+import type { AuthResponse } from '../features/auth/type/auth.type';
 import { resolveApiUrl } from './base-url.ts';
 import {
   clearStoredSession,
