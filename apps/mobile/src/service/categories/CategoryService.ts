@@ -4,6 +4,12 @@ import type {
   CreateCategoryRequest,
 } from "../../features/categories/type/category.type";
 
+export function listCategories(): Promise<Category[]> {
+  return apiFetch<Category[]>("/api/categories", {
+    method: "GET",
+  });
+}
+
 export function createCategory(
   payload: CreateCategoryRequest,
 ): Promise<Category> {
