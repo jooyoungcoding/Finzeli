@@ -8,7 +8,7 @@ import {
   SquareArrowUpRight,
   SquareCheck,
 } from "lucide-react-native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -19,8 +19,9 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getErrorMessage } from "../../../api/client";
 import { BottomNavBar } from "../../../components/BottomNavBar";
-import { useCategoryStore } from "../../../store/category.store";
+import { toCategoryItem } from "../../../store/category.store";
 import { colors } from "../../../theme/colors";
 import {
   DEFAULT_CURRENCY_CODE,
@@ -31,6 +32,8 @@ import { useBankAccounts } from "../../bank-accounts/hooks/useBankAccounts";
 import { formatCurrency, SAMPLE_HOME_SUMMARY } from "../../home/home.mock";
 import { CategoryEmptyState } from "../CategoryEmptyState";
 import { CategoryIcon } from "../CategoryIcon";
+import { CategoryGridSkeleton } from "../components/CategoryGridSkeleton";
+import { useCategories } from "../hooks/useCategories";
 import type { CategoryItem } from "../type/category.type";
 import {
   isCategoriesEmpty,
@@ -50,17 +53,39 @@ export function CategoriesScreen({
 }: CategoriesScreenProps = {}) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const storedCategories = useCategoryStore((state) => state.categories);
-  const resolvedCategories = categories ?? storedCategories;
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const {
+    data: fetchedCategories,
+    isLoading: isCategoriesLoading,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useCategories();
   const {
     data: bankAccounts,
     isLoading: isBalanceLoading,
-    isRefetching: isBalanceRefetching,
     refetch: refetchBankAccounts,
   } = useBankAccounts();
 
+  const handleRefresh = async () => {
+    setIsManualRefreshing(true);
+    try {
+      await Promise.all([refetchBankAccounts(), refetchCategories()]);
+    } finally {
+      setIsManualRefreshing(false);
+    }
+  };
+
+  const resolvedCategories = useMemo<readonly CategoryItem[]>(() => {
+    if (categories) {
+      return categories;
+    }
+    return (fetchedCategories ?? []).map(toCategoryItem);
+  }, [categories, fetchedCategories]);
+
   const summary = SAMPLE_HOME_SUMMARY;
-  const isEmpty = isCategoriesEmpty(resolvedCategories);
+  const showLoading = !categories && isCategoriesLoading && !fetchedCategories;
+  const showError = !categories && Boolean(categoriesError) && !fetchedCategories;
+  const isEmpty = !showLoading && !showError && isCategoriesEmpty(resolvedCategories);
 
   const totalBalanceText = useMemo(() => {
     const primary = summarizePrimaryBalance(bankAccounts);
@@ -206,21 +231,42 @@ export function CategoriesScreen({
           style={styles.scroll}
           contentContainerStyle={[
             styles.scrollContent,
-            isEmpty && styles.scrollContentEmpty,
+            (isEmpty || showError) && styles.scrollContentEmpty,
           ]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
-              refreshing={isBalanceRefetching}
+              refreshing={isManualRefreshing}
               onRefresh={() => {
-                void refetchBankAccounts();
+                void handleRefresh();
               }}
               tintColor={colors.brandDarkest}
               colors={[colors.brandDarkest]}
             />
           }
         >
-          {isEmpty ? (
+          {showLoading ? (
+            <CategoryGridSkeleton />
+          ) : showError ? (
+            <View style={styles.stateContainer}>
+              <Text style={styles.errorText}>
+                {getErrorMessage(categoriesError)}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  void refetchCategories();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading categories"
+                style={({ pressed }) => [
+                  styles.retryButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.retryButtonText}>Try Again</Text>
+              </Pressable>
+            </View>
+          ) : isEmpty ? (
             <CategoryEmptyState onAddPress={handleAddCategory} />
           ) : (
             <View style={styles.grid}>
@@ -415,6 +461,30 @@ const styles = StyleSheet.create({
   },
   scrollContentEmpty: {
     flexGrow: 1,
+  },
+  stateContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    gap: 14,
+  },
+  errorText: {
+    color: colors.brandDarkest,
+    fontSize: 14,
+    lineHeight: 20,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: colors.brandPrimary,
+  },
+  retryButtonText: {
+    color: colors.brandDarkest,
+    fontSize: 14,
+    fontWeight: "600",
   },
   grid: {
     flexDirection: "row",

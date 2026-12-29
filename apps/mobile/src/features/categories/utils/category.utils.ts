@@ -1,9 +1,9 @@
 import {
   CATEGORY_COLOR_METADATA,
-  CATEGORY_ICON_METADATA,
   type CategoryItem,
   DEFAULT_CATEGORY_COLOR,
 } from '../type/category.type';
+import { formatIconKeyLabel } from './lucide-icons';
 
 const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
 
@@ -29,12 +29,7 @@ export function resolveCategoryColor(
 }
 
 export function getCategoryIconLabel(iconKey: string): string {
-  const found = CATEGORY_ICON_METADATA.find((item) => item.key === iconKey);
-  if (found) return found.label;
-  return iconKey
-    .split('-')
-    .map((part) => (part ? `${part[0].toUpperCase()}${part.slice(1)}` : ''))
-    .join(' ');
+  return formatIconKeyLabel(iconKey);
 }
 
 export function getCategoryColorLabel(hex: string): string {

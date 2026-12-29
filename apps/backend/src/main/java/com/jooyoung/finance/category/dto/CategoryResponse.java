@@ -13,19 +13,22 @@ public record CategoryResponse(
         CategoryType type,
         String icon,
         String color,
+        boolean isSystem,
         boolean isArchived,
         Instant createdAt,
         Instant updatedAt) {
     public static CategoryResponse from(Category category) {
+        UUID userId = category.getUser() != null ? category.getUser().getId() : null;
         UUID parentId = category.getParent() != null ? category.getParent().getId() : null;
         return new CategoryResponse(
                 category.getId(),
-                category.getUser().getId(),
+                userId,
                 parentId,
                 category.getName(),
                 category.getType(),
                 category.getIcon(),
                 category.getColor(),
+                category.isSystem(),
                 category.isArchived(),
                 category.getCreatedAt(),
                 category.getUpdatedAt());

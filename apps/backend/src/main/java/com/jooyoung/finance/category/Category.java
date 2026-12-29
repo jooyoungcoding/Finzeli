@@ -28,8 +28,8 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -48,6 +48,9 @@ public class Category {
 
     @Column(name = "color", nullable = false)
     private String color = DEFAULT_COLOR;
+
+    @Column(name = "is_system", nullable = false)
+    private boolean system;
 
     @Column(name = "is_archived", nullable = false)
     private boolean archived;
@@ -69,6 +72,7 @@ public class Category {
         this.type = (type != null) ? type : DEFAULT_TYPE;
         this.icon = icon;
         this.color = color;
+        this.system = false;
     }
 
     public UUID getId() {
@@ -117,6 +121,14 @@ public class Category {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public boolean isSystem() {
+        return system;
+    }
+
+    public void setSystem(boolean system) {
+        this.system = system;
     }
 
     public boolean isArchived() {

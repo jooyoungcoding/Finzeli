@@ -103,12 +103,21 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const user = useAuthStore((state) => state.user);
   const [period, setPeriod] = useState<PeriodFilter>("monthly");
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
   const {
     data: bankAccounts,
     isLoading: isBalanceLoading,
-    isRefetching: isBalanceRefetching,
     refetch: refetchBankAccounts,
   } = useBankAccounts();
+
+  const handleRefresh = async () => {
+    setIsManualRefreshing(true);
+    try {
+      await refetchBankAccounts();
+    } finally {
+      setIsManualRefreshing(false);
+    }
+  };
 
   const summary = SAMPLE_HOME_SUMMARY;
   const transactions = SAMPLE_TRANSACTIONS_BY_PERIOD[period];
@@ -232,9 +241,9 @@ export function HomeScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
-              refreshing={isBalanceRefetching}
+              refreshing={isManualRefreshing}
               onRefresh={() => {
-                void refetchBankAccounts();
+                void handleRefresh();
               }}
               tintColor={colors.brandDarkest}
               colors={[colors.brandDarkest]}
