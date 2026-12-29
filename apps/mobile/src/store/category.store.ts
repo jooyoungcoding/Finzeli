@@ -19,6 +19,7 @@ export function toCategoryItem(category: Category): CategoryItem {
     type: category.type,
     icon: category.icon,
     color: resolveCategoryColor(category.color),
+    isSystem: category.isSystem,
   };
 }
 

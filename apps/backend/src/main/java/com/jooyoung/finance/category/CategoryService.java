@@ -5,6 +5,8 @@ import com.jooyoung.finance.category.dto.CreateCategoryRequest;
 import com.jooyoung.finance.category.dto.UpdateCategoryRequest;
 import com.jooyoung.finance.user.User;
 import com.jooyoung.finance.user.UserRepository;
+
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -49,6 +51,7 @@ public class CategoryService {
                 resolvedType,
                 normalizedIcon,
                 normalizedColor);
+        category.setSystem(false);
 
         try {
             Category savedCategory = categoryRepository.saveAndFlush(category);
@@ -59,5 +62,10 @@ public class CategoryService {
                     "A category with this name already exists",
                     ex);
         }
+    };
+
+    @Transactional(readOnly = true)
+    public List<CategoryResponse> getCategories(UUID userId) {
+        return categoryRepository.findAllActiveForUser(userId).stream().map(CategoryResponse::from).toList();
     }
 }
